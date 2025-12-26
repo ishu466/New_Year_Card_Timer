@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Waiting for 2026 | For Sakshi</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@200;400;700&family=Quicksand:wght@300;500&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary: #ff4d79;
+            --secondary: #ff85a2;
+            --dark: #0f050a;
+            --glass: rgba(255, 255, 255, 0.08);
+            --glass-border: rgba(255, 255, 255, 0.2);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body { 
+            background-color: var(--dark);
+            color: white; 
+            font-family: 'Plus Jakarta Sans', sans-serif; 
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            text-align: center;
+        }
+
+        /* --- CURSOR HEART EFFECT (From Reference) --- */
+        .cursor-heart {
+            position: fixed;
+            pointer-events: none;
+            color: var(--primary);
+            font-size: 1.5rem;
+            z-index: 10000;
+            animation: heartFade 1s forwards;
+        }
+
+        @keyframes heartFade {
+            0% { transform: translate(-50%, -50%) scale(0.5); opacity: 1; }
+            100% { transform: translate(-50%, -150%) scale(1.5); opacity: 0; }
+        }
+
+        /* --- GLASS PANEL (From Reference) --- */
+        .glass-panel { 
+            background: var(--glass);
+            backdrop-filter: blur(25px); 
+            border: 1px solid var(--glass-border); 
+            border-radius: 40px; 
+            padding: 60px 40px; 
+            width: 90%; 
+            max-width: 600px; 
+            box-shadow: 0 40px 100px rgba(0,0,0,0.5);
+            z-index: 10;
+        }
+
+        h1 { 
+            font-size: clamp(2rem, 8vw, 3.5rem); 
+            background: linear-gradient(45deg, #ff3366, #ffacbc); 
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent; 
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+
+        /* --- TIMER STYLING --- */
+        #timer {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .time-box {
+            background: rgba(255, 77, 121, 0.1);
+            padding: 15px;
+            border-radius: 15px;
+            min-width: 70px;
+            border: 1px solid var(--glass-border);
+        }
+
+        .number {
+            display: block;
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--secondary);
+            font-family: 'Quicksand', sans-serif;
+        }
+
+        .label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            opacity: 0.8;
+        }
+
+        /* --- REVEAL BUTTON (Hidden by default) --- */
+        .btn { 
+            display: none; /* Hidden until time arrives */
+            margin-top: 40px; 
+            padding: 18px 45px; 
+            background: linear-gradient(45deg, var(--primary), var(--secondary)); 
+            color: white; 
+            text-decoration: none; 
+            border-radius: 100px; 
+            font-weight: bold;
+            box-shadow: 0 10px 30px rgba(255, 51, 102, 0.4); 
+            transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            cursor: pointer;
+            border: none;
+        }
+
+        .btn:hover { 
+            transform: scale(1.1) translateY(-5px);
+            box-shadow: 0 15px 35px rgba(255, 51, 102, 0.6);
+        }
+
+        /* --- BG HEARTS (From Reference) --- */
+        #heart-bg { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; }
+        .bg-heart {
+            position: absolute;
+            color: var(--primary);
+            filter: drop-shadow(0 0 8px var(--primary));
+            animation: move linear infinite;
+        }
+
+        @keyframes move {
+            0% { transform: translateY(110vh) rotate(0deg); opacity: 0; }
+            50% { opacity: 0.6; }
+            100% { transform: translateY(-10vh) rotate(360deg); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="heart-bg"></div>
+
+    <div class="glass-panel">
+        <p style="letter-spacing: 5px; text-transform: uppercase; font-size: 0.8rem; margin-bottom: 10px;">Countdown to your surprise</p>
+        <h1 id="headline">Almost there, Sakshi...</h1>
+        
+        <div id="timer">
+            <div class="time-box"><span class="number" id="days">00</span><span class="label">Days</span></div>
+            <div class="time-box"><span class="number" id="hours">00</span><span class="label">Hrs</span></div>
+            <div class="time-box"><span class="number" id="minutes">00</span><span class="label">Min</span></div>
+            <div class="time-box"><span class="number" id="seconds">00</span><span class="label">Sec</span></div>
+        </div>
+
+        <a href="https://ishu466.github.io/NewYearCardForS/" class="btn" id="revealBtn">Open Your 2026 Surprise 🎁✨</a>
+    </div>
+
+    <script>
+        // --- TIMER LOGIC ---
+        // Sets target to 31st Dec 2025 at 00:00:00 (12am)
+        const targetDate = new Date("Dec 31, 2025 00:00:00").getTime();
+
+        const timerInterval = setInterval(() => {
+            const now = new Date().getTime();
+            const diff = targetDate - now;
+
+            if (diff <= 0) {
+                clearInterval(timerInterval);
+                document.getElementById('timer').style.display = 'none';
+                document.getElementById('headline').innerText = "It's Time! 💖";
+                document.getElementById('revealBtn').style.display = 'inline-block';
+                return;
+            }
+
+            const d = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const h = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const m = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+            const s = Math.floor((diff % (1000 * 60)) / 1000);
+
+            document.getElementById('days').innerText = d.toString().padStart(2, '0');
+            document.getElementById('hours').innerText = h.toString().padStart(2, '0');
+            document.getElementById('minutes').innerText = m.toString().padStart(2, '0');
+            document.getElementById('seconds').innerText = s.toString().padStart(2, '0');
+        }, 1000);
+
+        [span_3](start_span)// --- MOUSE HEART TRAIL (Adapted from Reference[span_3](end_span)) ---
+        document.addEventListener('mousemove', (e) => {
+            if (Math.random() > 0.1) return;
+            const heart = document.createElement('div');
+            heart.className = 'cursor-heart';
+            heart.innerHTML = '❤';
+            heart.style.left = e.clientX + 'px';
+            heart.style.top = e.clientY + 'px';
+            document.body.appendChild(heart);
+            setTimeout(() => heart.remove(), 1000);
+        });
+
+        [span_4](start_span)// --- BG FALLING HEARTS (Adapted from Reference[span_4](end_span)) ---
+        const bg = document.getElementById('heart-bg');
+        for (let i = 0; i < 30; i++) {
+            const heart = document.createElement('div');
+            heart.className = 'bg-heart';
+            heart.innerHTML = ['❤', '💖', '✨', '🌸'][Math.floor(Math.random() * 4)];
+            heart.style.left = Math.random() * 100 + 'vw';
+            heart.style.fontSize = (Math.random() * 20 + 10) + 'px';
+            heart.style.animationDuration = (Math.random() * 8 + 7) + 's';
+            heart.style.animationDelay = (Math.random() * 5) + 's';
+            bg.appendChild(heart);
+        }
+    </script>
+</body>
+</html>
